@@ -6,3 +6,28 @@
   height: 100vh;
   height: 100dvh;
 }
+
+.game-board-canvas__fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(32rem, calc(100vw - 2rem));
+  padding: clamp(1rem, 4vw, 2rem);
+  transform: translate(-50%, -50%);
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  background: #fff;
+  color: #1e293b;
+  box-shadow: 0 1rem 2rem rgb(15 23 42 / 18%);
+  text-align: center;
+}
+
+.game-board-canvas__fallback h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.game-board-canvas__fallback p {
+  margin: 0;
+  line-height: 1.5;
+}

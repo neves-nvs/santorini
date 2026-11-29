@@ -10,6 +10,33 @@ import './GameBoard.css'
 
 export type CameraType = 'perspective' | 'orthographic'
 
+interface CanvasErrorBoundaryProps {
+  children: React.ReactNode
+  fallback: React.ReactNode
+}
+
+class CanvasErrorBoundary extends React.Component<CanvasErrorBoundaryProps, { hasError: boolean }> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children
+  }
+}
+
+const boardUnavailable = (
+  <div className="game-board-canvas__fallback" role="alert">
+    <h2>3D board is unavailable</h2>
+    <p>
+      Your browser could not start WebGL. You can still play with Keyboard game controls below. Reload the page or
+      enable hardware acceleration to try the 3D board again.
+    </p>
+  </div>
+)
+
 interface GameBoardProps {
   debugState?: Pick<DebugState, 'showAxis' | 'showBoundingBoxes' | 'useSampleBoard'>
   onCellClick?: (x: number, y: number) => void
@@ -71,76 +98,74 @@ const GameBoard: React.FC<GameBoardProps> = memo(({ debugState, onCellClick, cam
   const isOrtho = cameraType === 'orthographic'
 
   return (
-    <div
-      role="img"
-      aria-label="Interactive 3D Santorini board for pointer and touch input. Keyboard actions are available in the Keyboard game controls panel."
-      className="game-board-canvas"
-    >
-      <Canvas shadows style={{ width: '100%', height: '100%' }}>
-        <Suspense fallback={
-          <mesh position={[0, 1, 0]}>
-            <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial color="#888888" />
-          </mesh>
-        }>
-          {/* Resize handler */}
-          <CameraResizeHandler
-            orthoRef={orthoRef}
-            perspRef={perspRef}
-            isOrtho={isOrtho}
-          />
+    <div role="region" aria-label="Santorini game board" className="game-board-canvas">
+      <CanvasErrorBoundary fallback={boardUnavailable}>
+        <Canvas fallback={boardUnavailable} shadows style={{ width: '100%', height: '100%' }}>
+          <Suspense fallback={
+            <mesh position={[0, 1, 0]}>
+              <boxGeometry args={[1, 1, 1]} />
+              <meshStandardMaterial color="#888888" />
+            </mesh>
+          }>
+            {/* Resize handler */}
+            <CameraResizeHandler
+              orthoRef={orthoRef}
+              perspRef={perspRef}
+              isOrtho={isOrtho}
+            />
 
-          {/* Two cameras - only one is active via makeDefault */}
-          <OrthographicCamera
-            ref={orthoRef}
-            makeDefault={isOrtho}
-            position={ORTHO_POSITION}
-            zoom={ORTHO_ZOOM}
-            near={0.1}
-            far={1000}
-          />
-          <PerspectiveCamera
-            ref={perspRef}
-            makeDefault={!isOrtho}
-            position={PERSP_POSITION}
-            fov={PERSP_FOV}
-            near={0.1}
-            far={1000}
-          />
+            {/* Two cameras - only one is active via makeDefault */}
+            <OrthographicCamera
+              ref={orthoRef}
+              makeDefault={isOrtho}
+              position={ORTHO_POSITION}
+              zoom={ORTHO_ZOOM}
+              near={0.1}
+              far={1000}
+            />
+            <PerspectiveCamera
+              ref={perspRef}
+              makeDefault={!isOrtho}
+              position={PERSP_POSITION}
+              fov={PERSP_FOV}
+              near={0.1}
+              far={1000}
+            />
 
-          {/* Lighting */}
-          <ambientLight intensity={0.4} />
-          <directionalLight
-            position={[10, 10, 5]}
-            intensity={1}
-            castShadow
-            shadow-mapSize-width={2048}
-            shadow-mapSize-height={2048}
-          />
+            {/* Lighting */}
+            <ambientLight intensity={0.4} />
+            <directionalLight
+              position={[10, 10, 5]}
+              intensity={1}
+              castShadow
+              shadow-mapSize-width={2048}
+              shadow-mapSize-height={2048}
+            />
 
-          {/* Environment */}
-          <color attach="background" args={['#87CEEB']} />
-          <hemisphereLight args={['#87CEEB', '#8B4513', 0.6]} />
+            {/* Environment */}
+            <color attach="background" args={['#87CEEB']} />
+            <hemisphereLight args={['#87CEEB', '#8B4513', 0.6]} />
 
-          {/* 3D Board */}
-          <Board3D debugState={debugState} onCellClick={onCellClick} canPlay={canPlay} onMoveError={(message) => showToast(message, 'error')} />
+            {/* 3D Board */}
+            <Board3D debugState={debugState} onCellClick={onCellClick} canPlay={canPlay} onMoveError={(message) => showToast(message, 'error')} />
 
-          {/* Camera Controls */}
-          <OrbitControls
-            ref={controlsRef}
-            enablePan={false}
-            enableZoom={true}
-            enableRotate={true}
-            enableDamping={!prefersReducedMotion()}
-            target={[0, 0, 0]}
-            maxPolarAngle={Math.PI / 2.2}
-            minZoom={isOrtho ? 0.5 : undefined}
-            maxZoom={isOrtho ? 3 : undefined}
-            minDistance={isOrtho ? undefined : 6}
-            maxDistance={isOrtho ? undefined : 20}
-          />
-        </Suspense>
-      </Canvas>
+            {/* Camera Controls */}
+            <OrbitControls
+              ref={controlsRef}
+              enablePan={false}
+              enableZoom={true}
+              enableRotate={true}
+              enableDamping={!prefersReducedMotion()}
+              target={[0, 0, 0]}
+              maxPolarAngle={Math.PI / 2.2}
+              minZoom={isOrtho ? 0.5 : undefined}
+              maxZoom={isOrtho ? 3 : undefined}
+              minDistance={isOrtho ? undefined : 6}
+              maxDistance={isOrtho ? undefined : 20}
+            />
+          </Suspense>
+        </Canvas>
+      </CanvasErrorBoundary>
     </div>
   )
 })
