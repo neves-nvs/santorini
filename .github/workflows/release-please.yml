@@ -18,6 +18,6 @@ jobs:
     steps:
       # A personal access token, because tags and pull requests made with GITHUB_TOKEN do not trigger other workflows.
       - name: Open or update the release pull request
-        uses: googleapis/release-please-action@v5.0.0
+        uses: googleapis/release-please-action@v5.0.2
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
